@@ -1,0 +1,200 @@
+# =============================================================================
+# Finova - Complete Docker Compose
+# One command to run everything: docker-compose -f docker-compose-complete.yml up --build
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # ===========================================================================
+  # PostgreSQL Database
+  # ===========================================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: finova_postgres
+    environment:
+      POSTGRES_USER: finova
+      POSTGRES_PASSWORD: finova123
+      POSTGRES_DB: finova_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - finova_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finova -d finova_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ===========================================================================
+  # Redis Cache & Queue
+  # ===========================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: finova_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - finova_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ===========================================================================
+  # OpenSearch (Vector DB for RAG)
+  # ===========================================================================
+  opensearch:
+    image: opensearchproject/opensearch:2.11.0
+    container_name: finova_opensearch
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    networks:
+      - finova_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  # ===========================================================================
+  # Backend API (FastAPI)
+  # ===========================================================================
+  backend:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: finova_backend
+    environment:
+      - DATABASE_URL=postgresql://finova:finova123@postgres:5432/finova_db
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=finova-super-secret-key-change-in-production
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - MODEL_PATH=/app/Data/models
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - ./src/backend/app:/app/app:ro
+      - ./Data:/app/Data
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_started
+    networks:
+      - finova_network
+    restart: unless-stopped
+    command: >
+      sh -c "
+        python init_database.py || true &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================================================
+  # Frontend (Next.js)
+  # ===========================================================================
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: finova_frontend
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_WS_URL=ws://localhost:8000
+      - WATCHPACK_POLLING=true
+    volumes:
+      - ./src/frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - finova_network
+    restart: unless-stopped
+    command: npm run dev
+
+  # ===========================================================================
+  # Ollama (Local LLMs for AI Features)
+  # ===========================================================================
+  ollama:
+    image: ollama/ollama:latest
+    container_name: finova_ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - finova_network
+    restart: unless-stopped
+    # Uncomment below if you have NVIDIA GPU
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ===========================================================================
+  # pgAdmin (Database GUI - Optional)
+  # ===========================================================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: finova_pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@finova.com
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - finova_network
+    restart: unless-stopped
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  finova_network:
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  postgres_data:
+  redis_data:
+  opensearch_data:
+  ollama_data:
