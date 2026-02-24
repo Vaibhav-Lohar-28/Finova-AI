@@ -1,0 +1,141 @@
+# =============================================================================
+# FINOVA - AI Loan Management System
+# Complete Python Dependencies
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# CORE WEB FRAMEWORK
+# -----------------------------------------------------------------------------
+fastapi>=0.104.0,<0.110.0          # Modern, fast web framework
+uvicorn[standard]>=0.24.0          # ASGI server with HTTP/2 and WebSockets
+python-multipart>=0.0.6            # Form data and file uploads
+python-dotenv>=1.0.0               # Environment variable management
+email-validator>=2.1.0             # Email validation for Pydantic
+
+# -----------------------------------------------------------------------------
+# DATABASE & ORM
+# -----------------------------------------------------------------------------
+sqlalchemy>=2.0.23                 # SQL ORM toolkit
+alembic>=1.12.0                    # Database migrations
+aiosqlite>=0.19.0                  # Async SQLite support (development)
+psycopg2-binary>=2.9.9             # PostgreSQL adapter (production)
+redis>=5.0.1                       # Redis client for caching/sessions
+
+# -----------------------------------------------------------------------------
+# SECURITY & AUTHENTICATION
+# -----------------------------------------------------------------------------
+PyJWT>=2.8.0                       # JWT tokens (modern, Python 3.11+ compatible)
+passlib[bcrypt]>=1.7.4             # Password hashing
+bcrypt>=4.1.0                      # Modern bcrypt implementation
+cryptography>=41.0.0               # Cryptographic primitives
+
+# -----------------------------------------------------------------------------
+# DATA SCIENCE & ML (Core)
+# -----------------------------------------------------------------------------
+pandas>=2.1.0,<2.2.0               # Data manipulation
+numpy>=1.26.0,<1.27.0              # Numerical computing
+scikit-learn>=1.3.0                # ML algorithms (RF, Logistic, etc.)
+xgboost>=2.0.0                     # Gradient boosting
+lightgbm>=4.1.0                    # Light gradient boosting (optional but good)
+joblib>=1.3.2                      # Model serialization
+
+# -----------------------------------------------------------------------------
+# DEEP LEARNING & ADVANCED ML (Phase 10)
+# -----------------------------------------------------------------------------
+# Optional - for production GNN and Federated Learning
+torch>=2.1.0                       # PyTorch
+torch-geometric>=2.4.0             # Graph Neural Networks
+scipy>=1.11.0                      # Statistical tests for A/B testing
+
+# -----------------------------------------------------------------------------
+# AI/LLM INTEGRATION (Phase 8-9)
+# -----------------------------------------------------------------------------
+# FREE Local LLM - No API costs! Uses Ollama
+langchain>=0.1.0                   # LLM orchestration
+langchain-community>=0.0.10        # Community integrations (Ollama)
+crewai>=0.1.0                      # Multi-agent system
+# opensearch-py>=2.4.0               # Vector database (optional)
+# sentence-transformers>=2.2.0       # Alternative embeddings (optional)
+
+# -----------------------------------------------------------------------------
+# VECTOR DATABASE (Phase 9 - RAG)
+# -----------------------------------------------------------------------------
+# Uncomment for OpenSearch/Vector DB
+# opensearch-py>=2.4.0               # OpenSearch client
+
+# -----------------------------------------------------------------------------
+# TASK QUEUE & SCHEDULING (Phase 6 - EMI Automation)
+# -----------------------------------------------------------------------------
+celery>=5.3.0                      # Distributed task queue
+# celery[redis]>=5.3.0               # Redis broker for Celery
+# flower>=2.0.0                      # Celery monitoring (optional)
+
+# -----------------------------------------------------------------------------
+# MONITORING & LOGGING
+# -----------------------------------------------------------------------------
+loguru>=0.7.0                      # Modern logging
+# prometheus-client>=0.19.0          # Metrics (future)
+# sentry-sdk>=1.38.0                 # Error tracking (production)
+
+# -----------------------------------------------------------------------------
+# TESTING
+# -----------------------------------------------------------------------------
+pytest>=7.4.0                      # Testing framework
+pytest-asyncio>=0.21.0             # Async test support
+httpx>=0.25.0                      # HTTP client for testing
+factory-boy>=3.3.0                 # Test data generation
+faker>=20.0.0                      # Fake data generation
+
+# -----------------------------------------------------------------------------
+# DEVELOPMENT TOOLS
+# -----------------------------------------------------------------------------
+black>=23.0.0                      # Code formatting
+isort>=5.12.0                      # Import sorting
+flake8>=6.1.0                      # Linting
+mypy>=1.7.0                        # Type checking
+pre-commit>=3.5.0                  # Git hooks
+
+# -----------------------------------------------------------------------------
+# DOCUMENTATION
+# -----------------------------------------------------------------------------
+# mkdocs>=1.5.0                      # Documentation generator
+# mkdocs-material>=9.4.0             # Material theme
+
+# -----------------------------------------------------------------------------
+# DATA PROCESSING (For EDA Phase)
+# -----------------------------------------------------------------------------
+pyarrow>=14.0.0                    # Parquet file support (fast I/O)
+openpyxl>=3.1.0                    # Excel file support
+xlrd>=2.0.0                        # Excel reading
+
+# -----------------------------------------------------------------------------
+# UTILITIES
+# -----------------------------------------------------------------------------
+python-dateutil>=2.8.0             # Date parsing
+pytz>=2023.3                       # Timezone handling
+uuid>=1.30                         # UUID generation (builtin in py3.7+)
+typing-extensions>=4.8.0           # Extended type hints
+pydantic>=2.5.0                    # Data validation
+pydantic-settings>=2.1.0           # Settings management
+
+# =============================================================================
+# INSTALLATION INSTRUCTIONS
+# =============================================================================
+# 
+# 1. Create virtual environment:
+#    python -m venv venv
+#
+# 2. Activate virtual environment:
+#    Windows: venv\Scripts\activate
+#    Linux/Mac: source venv/bin/activate
+#
+# 3. Install all dependencies:
+#    pip install -r requirements.txt
+#
+# 4. For development (includes testing/formatting tools):
+#    pip install -r requirements.txt --dev
+#
+# 5. For production (lightweight):
+#    pip install -r requirements.txt --no-dev
+#
+# =============================================================================

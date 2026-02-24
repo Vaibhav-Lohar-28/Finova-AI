@@ -1,0 +1,15 @@
+# Frontend Dockerfile optimizations
+node_modules
+.next
+.git
+.gitignore
+Dockerfile
+docker-compose*.yml
+*.md
+.env
+.env.local
+.env.development
+.env.production
+coverage
+.vscode
+.idea
